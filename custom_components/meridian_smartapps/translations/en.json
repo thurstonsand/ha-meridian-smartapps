@@ -1,0 +1,157 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Meridian SmartApps",
+        "description": "Enter your utility portal host and member credentials.",
+        "data": {
+          "host": "Portal host",
+          "username": "Username or account number",
+          "password": "Password"
+        },
+        "data_description": {
+          "host": "Hostname of your utility's Meridian SmartApps portal (for True Natural Gas / Coweta-Fayette EMC, use billing.utility.org).",
+          "username": "The user ID or full account number (without dashes) you sign in with.",
+          "password": "Your utility portal password."
+        }
+      },
+      "account": {
+        "title": "Select service account",
+        "description": "Choose which utility account to track in Home Assistant.",
+        "data": {
+          "account": "Service account"
+        },
+        "data_description": {
+          "account": "Each service address gets its own config entry and Energy dashboard statistics."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Meridian SmartApps",
+        "description": "Enter the updated password for {username}.",
+        "data": {
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "Your current utility portal password."
+        }
+      },
+      "reconfigure": {
+        "title": "Update credentials",
+        "description": "Update the login credentials for this service account.",
+        "data": {
+          "username": "Username or account number",
+          "password": "Password"
+        },
+        "data_description": {
+          "username": "Must belong to a login that has access to the configured service account.",
+          "password": "Your utility portal password."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the Meridian SmartApps service.",
+      "invalid_auth": "Invalid username or password.",
+      "wrong_account": "That login does not have access to this configured service account."
+    },
+    "abort": {
+      "already_configured": "This service account is already configured.",
+      "no_accounts": "No service accounts were returned for this login.",
+      "reauth_successful": "Re-authentication succeeded.",
+      "reconfigure_successful": "Credentials updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polling options",
+        "description": "Configure how often Home Assistant checks for newly posted bills.",
+        "data": {
+          "poll_interval_minutes": "Poll interval (minutes)"
+        },
+        "data_description": {
+          "poll_interval_minutes": "Statements post monthly; 720 minutes (12 hours) is recommended."
+        }
+      }
+    },
+    "error": {
+      "invalid_poll_interval": "Enter a whole number of minutes of at least 60."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "latest_bill_usage": {
+        "name": "Latest bill usage",
+        "state_attributes": {
+          "begin_read": { "name": "Begin read" },
+          "end_read": { "name": "End read" },
+          "therms_used": { "name": "Therms used" },
+          "therm_factor": { "name": "Therm factor" },
+          "service_from": { "name": "Service from" },
+          "service_to": { "name": "Service to" },
+          "days_of_service": { "name": "Days of service" },
+          "statement_date": { "name": "Statement date" },
+          "bill_type": { "name": "Bill type" }
+        }
+      },
+      "latest_bill_cost": {
+        "name": "Latest bill cost",
+        "state_attributes": {
+          "gas_charges": { "name": "Gas charges" },
+          "agl_base_charge": { "name": "AGL base charge" },
+          "customer_service_charge": { "name": "Customer service charge" },
+          "other_charges": { "name": "Other charges" },
+          "sales_tax": { "name": "Sales tax" },
+          "price_per_therm": { "name": "Price per therm" },
+          "rate_plan": { "name": "Rate plan" },
+          "rate_plan_expiration": { "name": "Rate plan expiration" },
+          "dddc_factor": { "name": "DDDC factor" },
+          "due_date": { "name": "Due date" }
+        }
+      },
+      "current_balance": {
+        "name": "Current balance",
+        "state_attributes": {
+          "due_date": { "name": "Due date" },
+          "status": { "name": "Account status" },
+          "pending_meter_read_date": { "name": "Pending meter read date" }
+        }
+      },
+      "latest_meter_reading": {
+        "name": "Latest meter reading"
+      },
+      "last_poll": {
+        "name": "Last poll"
+      },
+      "latest_bill_date": {
+        "name": "Latest bill date"
+      }
+    }
+  },
+  "services": {
+    "reconcile": {
+      "name": "Reconcile bills",
+      "description": "Fetch newly posted bills and update gas usage and cost statistics immediately.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Service account",
+          "description": "The Meridian SmartApps config entry to reconcile."
+        },
+        "clear_cache": {
+          "name": "Re-download available PDFs",
+          "description": "Re-fetch and re-parse every available statement PDF without discarding older cached bills."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_entry": {
+      "message": "No Meridian SmartApps config entry exists with id {entry_id}."
+    },
+    "entry_not_loaded": {
+      "message": "Config entry {target} is not loaded."
+    },
+    "reconcile_failed": {
+      "message": "Reconcile failed: {error}"
+    }
+  }
+}

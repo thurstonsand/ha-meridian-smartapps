@@ -1,0 +1,34 @@
+amends "package://github.com/jdx/hk/releases/download/v2.5.0/hk@2.5.0#/Config.pkl"
+
+import "package://github.com/jdx/hk/releases/download/v2.5.0/hk@2.5.0#/Builtins.pkl"
+
+local linters = new Mapping<String, Step> {
+  ["ruff-check"] = (Builtins.ruff) {}
+  ["ruff-format"] = (Builtins.ruff_format) {}
+
+  ["markdownlint"] {
+    glob = "**/*.md"
+    exclude = "**/node_modules/**"
+    check = "markdownlint-cli2 --no-globs {{files}}"
+    fix = "markdownlint-cli2 --no-globs --fix {{files}}"
+  }
+
+  ["basedpyright"] {
+    check = "basedpyright"
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = linters
+  }
+  ["check"] {
+    steps = linters
+  }
+  ["fix"] {
+    fix = true
+    steps = linters
+  }
+}

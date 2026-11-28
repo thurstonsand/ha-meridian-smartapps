@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# ai
+/.claude/settings.local.json
+AGENTS.local.md
+CLAUDE.local.md
+
+# Local Home Assistant dev instance
+config/*
+!config/configuration.yaml
+
+# coverage
+.coverage
+htmlcov/

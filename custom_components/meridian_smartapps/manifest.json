@@ -1,0 +1,13 @@
+{
+  "domain": "meridian_smartapps",
+  "name": "Meridian SmartApps",
+  "codeowners": ["@thurstonsand"],
+  "config_flow": true,
+  "dependencies": ["recorder"],
+  "documentation": "https://github.com/thurstonsand/ha-meridian-smartapps",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/thurstonsand/ha-meridian-smartapps/issues",
+  "requirements": ["pypdf>=5.0.0", "defusedxml>=0.7.1"],
+  "version": "0.0.0"
+}

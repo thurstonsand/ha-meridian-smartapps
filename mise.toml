@@ -1,0 +1,106 @@
+[tools]
+python = "3.14"
+uv = "0.12.23"
+hk = "2.5.0"
+markdownlint-cli2 = "0.23.3"
+
+[settings]
+env_cache = true
+
+[env]
+_.python.venv = { path = ".venv", create = true }
+UV_PYTHON = { value = "{{ tools.python.path }}/bin/python", tools = true }
+HK_MISE = "1"
+
+[hooks]
+enter = "mise run --quiet bootstrap"
+
+[tasks.bootstrap]
+description = "Prepare the repo for a new shell"
+depends = ["bootstrap:*"]
+
+[tasks."bootstrap:deps"]
+description = "Sync Python dependencies into .venv"
+run = "uv sync --dev"
+sources = ["pyproject.toml", "uv.lock", ".venv/pyvenv.cfg"]
+outputs = { auto = true }
+quiet = true
+
+[tasks."bootstrap:hooks"]
+description = "Install git hooks"
+run = "hk install --mise --quiet"
+sources = ["mise.toml", "hk.pkl"]
+outputs = { auto = true }
+quiet = true
+
+[tasks.check]
+description = "Run every non-mutating check across the repo"
+depends = [
+  "bootstrap:deps",
+  "docs:lint",
+  "python:fmt:check",
+  "python:lint",
+  "python:typecheck",
+  "strings:check",
+]
+
+[tasks.fix]
+description = "Run every mutating formatter and autofixer across the repo"
+depends = [
+  "docs:lint:fix",
+  "python:fmt",
+  "python:lint:fix",
+]
+
+[tasks."docs:lint"]
+description = "Lint Markdown"
+run = "markdownlint-cli2"
+
+[tasks."docs:lint:fix"]
+description = "Autofix Markdown lint findings"
+run = "markdownlint-cli2 --fix"
+
+[tasks."python:lint"]
+description = "Report ruff lint findings"
+run = "ruff check ."
+
+[tasks."python:lint:fix"]
+description = "Apply ruff lint fixes, including unsafe ones"
+run = "ruff check --fix --unsafe-fixes ."
+
+[tasks."python:fmt"]
+description = "Format Python sources with ruff"
+run = "ruff format ."
+
+[tasks."python:fmt:check"]
+description = "Report Python sources ruff would reformat"
+run = "ruff format --check ."
+
+[tasks."python:typecheck"]
+description = "Type-check Python with basedpyright"
+run = "basedpyright"
+
+[tasks.test]
+description = "Run the test suite with coverage"
+depends = ["bootstrap:deps"]
+run = "pytest"
+
+[tasks."strings:check"]
+description = "Check strings.json and translations/en.json against each other"
+depends = ["bootstrap:deps"]
+run = "python scripts/check_strings.py"
+
+[tasks.release]
+description = "Bump the manifest version, tag it, and publish a GitHub release"
+usage = '''
+arg "<version>" help="The semver version to release, without a v"
+flag "--dry-run" help="Print every command that would change the world instead of running it"
+'''
+run = '''
+#!/usr/bin/env bash
+args=("${usage_version?}")
+if [ "${usage_dry_run:-false}" = "true" ]; then
+  args+=(--dry-run)
+fi
+python scripts/release.py "${args[@]}"
+'''

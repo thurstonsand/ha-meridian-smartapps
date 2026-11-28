@@ -1,0 +1,12 @@
+reconcile:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: meridian_smartapps
+    clear_cache:
+      required: false
+      default: false
+      selector:
+        boolean: {}
